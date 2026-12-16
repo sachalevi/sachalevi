@@ -6,6 +6,4 @@ Cet incendie nous a marqués. Nous avons voulu revenir sur les jours qui l’ont
 
 Nous avons donc repris les relevés des étés précédents pour voir si les satellites détectaient plus souvent des points chauds lorsque la chaleur, le manque de pluie et le vent se conjuguaient.
 
-C’est en revenant à la nuit du 5 au 6 août que nous avons rencontré une difficulté. Quelques heures à peine séparent les deux relevés, mais ils figurent à deux dates différentes. Pour comprendre ce qui précède une détection, il fallait aussi se demander quel jour lui attribuer.
-
 [Lire l’étude](Aude.pdf)
