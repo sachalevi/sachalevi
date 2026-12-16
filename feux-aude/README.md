@@ -12,14 +12,4 @@ De juin à septembre, entre 2012 et 2025, les deux instruments s’accordent sur
 
 Une seconde analyse rapproche les détections de VIIRS des températures, des précipitations et du vent mesurés les jours précédents. Seules six journées dans l’Aude répondent au critère retenu sur les trois étés de 2022 à 2024. Cet effectif ne permet pas de valider le score météorologique comme outil de prévision.
 
-## Explorer et reproduire l’étude
-
-Enregistrer [index.html](index.html) avec le bouton de téléchargement de GitHub, puis ouvrir le fichier dans un navigateur. L’application fonctionne hors ligne. Pour retrouver les observations des Corbières, comparer les 5 et 6 août 2025 dans la carte, puis décaler le début de la journée dans l’onglet *Trois vérifications*.
-
-Les [instructions de reproduction](sources/README.md) accompagnent les [données quotidiennes](sources/jours.csv), les [calculs sous R](sources/analyse.R), les [analyses complémentaires](sources/complements.R) et le [document LaTeX](sources/Aude.tex).
-
-## Sources et contributions
-
-Étude indépendante inspirée du [sujet MODIS et VIIRS du NASA Space Apps Challenge 2026](https://www.spaceappschallenge.org/2026/challenges/modis-and-viirs-hot-spots/). Les observations proviennent de NASA FIRMS et de Météo-France. Les contours départementaux sont issus de France GeoJSON.
-
-Le choix du sujet et des objectifs revient au porteur du projet. ChatGPT a élaboré la méthode, réalisé les traitements, développé le code et rédigé le rapport. Les références détaillées figurent à la page 17.
+*Les sources et les contributions sont détaillées à la page 17 du [rapport](Aude.pdf).*
