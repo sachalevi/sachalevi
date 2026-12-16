@@ -1,0 +1,368 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=2.55cm]{geometry}
+\usepackage{amsmath,booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Detections satellitaires de feux de vegetation dans l'Aude}}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{1.4em}
+\linespread{1.08}
+\setlength{\emergencystretch}{3em}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\titre}[1]{\par\medskip\noindent\textbf{#1}\quad}
+
+\usepackage{graphicx}
+\renewcommand{\contentsname}{Sommaire}
+\renewcommand{\abstractname}{Résumé}
+\setcounter{tocdepth}{1}
+\newcommand{\graph}[3]{\begin{center}\includegraphics[width=.94\linewidth]{fig/#1.png}\\[-1pt]\small\textit{Figure #2.} #3\end{center}}
+\begin{document}
+\begin{center}
+\textsc{Statistique appliquée et observation de la Terre}\\[1.2cm]
+{\LARGE\bfseries Feux de végétation et satellites\\[4pt] dans l'Aude}\\[0.6cm]
+{\large Comparaison des conditions météorologiques\\ et des observations MODIS et VIIRS}\\[1cm]
+\textit{Étude indépendante inspirée du défi}\\[3pt]
+\textbf{NASA Space Apps Challenge 2026}\\
+\href{https://www.spaceappschallenge.org/2026/challenges/modis-and-viirs-hot-spots/}{Harmonization of MODIS and VIIRS Hot Spots}\\[1cm]
+Décembre 2026
+\end{center}
+\begin{abstract}
+Le calendrier des feux de végétation dans l'Aude dépend en partie du satellite qui les observe. Cette étude compare les dates auxquelles les instruments MODIS et VIIRS ont détecté des points chauds au cours de quatorze étés. Elle examine aussi si ces détections sont plus fréquentes après une période chaude, sèche et venteuse.
+
+Sur les 1\,679 journées étudiées de juin à septembre entre 2012 et 2025, les deux instruments s'accordent près de neuf fois sur dix. Cette proportion tient surtout aux journées sans signal. Parmi les 217 dates où au moins un instrument détecte un point chaud, seules 43 sont communes aux deux séries. La part des dates communes reste voisine d'un cinquième quand on déplace l'heure de début de la journée.\par Pour les étés de 2022 à 2024, nous avons classé les journées selon le nombre de conditions météorologiques réunies avant chaque date. La fréquence des détections de VIIRS ne croît pas régulièrement avec ce nombre. Seules six journées dans l'Aude satisfont le critère de détection retenu pour cette comparaison.
+\end{abstract}
+\bigskip
+\begin{center}\small Statistiques descriptives \quad / \quad Météorologie \quad / \quad Télédétection\end{center}
+\newpage
+{\small\tableofcontents}
+\section*{Repères de lecture}
+L'étude porte sur les journées du 1\textsuperscript{er} juin au 30 septembre. Chaque date compte une seule fois, quel que soit le nombre de points chauds relevés dans l'Aude.
+
+\begin{center}\small
+\begin{tabular}{lrl}\toprule
+Période & Jours & Fonction\\\midrule
+2012--2021 & 1\,220 & Calcul des seuils météo\\
+2022--2024 & 337 & Comparaison des scores\\
+2025 & 122 & Étude de cas\\\midrule
+2012--2025 & 1\,679 & Comparaison des instruments\\\bottomrule
+\end{tabular}\end{center}
+\noindent\small Les archives de VIIRS présentent 29 lacunes sur les 1\,708 dates du calendrier. L'annexe en donne le détail.\normalsize
+\newpage
+\section{Introduction}
+Le 5 août 2025, un incendie se déclare dans les Corbières [1]. Ce soir-là, entre 19 h 47 et 21 h 24 en temps universel, l'instrument MODIS relève 76 points chauds dans l'Aude. VIIRS ne relève rien le 5 août, puis enregistre 170 points chauds à 2 h le lendemain. Moins de cinq heures séparent les deux derniers passages, mais le relevé quotidien les attribue à deux dates différentes.
+
+Ce décalage pose une difficulté dès que l'on cherche à rapprocher les observations des satellites des conditions météorologiques. Faut-il, par exemple, compter le 5 août parmi les journées où la chaleur, le manque de pluie et le vent ont précédé une détection ? Pour cette seule journée, la réponse dépend de l'instrument retenu.
+
+\subsection{Du relevé météorologique à la détection}
+À partir des relevés de trois stations de l'Aude, nous attribuons à chaque journée un score compris entre zéro et trois. Il indique combien de conditions parmi la chaleur, le manque de pluie et le vent étaient réunies les jours précédents. Nous cherchons d'abord à savoir si les détections sont plus fréquentes lorsque le score augmente. Pour que la définition d'une détection reste la même d'une date à l'autre, cette première analyse repose uniquement sur VIIRS.
+
+La comparaison avec MODIS permet ensuite de revenir sur ce choix. Sur quatorze étés, quelle part des dates relevées par l'un ou l'autre instrument retrouve-t-on dans les deux séries ? Le cas des Corbières suggère de reprendre le calcul en faisant varier l'heure à laquelle s'achève la journée.
+\subsection{Le choix de l'échelle départementale}
+Le rapprochement des archives MODIS et VIIRS s'inspire d'un sujet du NASA Space Apps Challenge 2026 [2]. Nous cherchons ici à dater la présence d'au moins un point chaud dans l'Aude. À cette échelle, deux instruments peuvent signaler une activité le même jour tout en observant des feux distincts.
+
+La date de l'incendie des Corbières était connue lors de la construction du score. Elle servira d'exemple tout au long de l'étude. L'évaluation du score porte sur les trois étés précédents.
+\newpage
+\section{Données et cadre scientifique}
+\subsection{Les mesures météorologiques}
+Les relevés de Carcassonne, de Lézignan-Corbières et de Narbonne permettent de suivre l'évolution des températures, des précipitations et du vent dans l'Aude. Pour chaque station, les fichiers quotidiens de Météo-France [4] donnent la température maximale, le cumul de pluie et la vitesse moyenne du vent sous les noms de colonnes \texttt{TX}, \texttt{RR} et \texttt{FFM}.
+
+Ces trois grandeurs entrent aussi dans le calcul de l'Indice Forêt Météo, qui tient compte, entre autres, de l'humidité de l'air [3]. Dans notre étude, le cumul de pluie sert à décrire la période qui précède un feu. La teneur en eau de la végétation reste inconnue.
+\graph{stations}{1}{Les trois stations météorologiques de l’Aude. Le nord est en haut.}
+\subsection{Les observations satellitaires}
+Les archives FIRMS de la NASA recensent les anomalies thermiques détectées par satellite [6]. Chaque point correspond au centre d'un pixel, la portion de sol couverte par une mesure. Nous conservons les points situés dans l'Aude [5] que la NASA classe comme feux de végétation présumés, sous le code 0. Un brûlage agricole peut ainsi figurer dans la série. Toutes les heures sont exprimées en temps universel, abrégé UTC.
+
+Au centre de la trajectoire, un pixel couvre environ 375 m de côté pour VIIRS à bord de Suomi NPP, contre 1 km pour MODIS à bord de Terra et d'Aqua [7]. Sa taille varie avec l'angle de visée. Un feu peut occuper plusieurs pixels ou échapper au satellite si des nuages le masquent au moment du passage.
+\newpage
+\section{Construction d'une observation quotidienne}
+\subsection{Un exemple à Carcassonne}
+Pour décrire les conditions qui précèdent le 5 août 2025, nous arrêtons les relevés au 3 août inclus. Ce décalage de deux jours, appliqué à toute la série, évite de supposer que le bilan complet de la veille est déjà disponible.
+
+\titre{La température.} La moyenne des trois dernières températures maximales atténue l'influence d'une seule après-midi très chaude. À Carcassonne, les maximales des 1\textsuperscript{er}, 2 et 3 août donnent
+\[
+ \frac{28{,}3+29{,}1+30{,}2}{3}=\frac{87{,}6}{3}=29{,}2\,^\circ\mathrm C.
+\]
+\titre{La pluie.} Le cumul porte sur les trois semaines du 14 juillet au 3 août inclus. Seuls quatre jours de pluie ont été relevés à Carcassonne, les 18, 19, 20 et 25 juillet. Leurs précipitations s'additionnent pour donner
+\[
+ 1{,}6+0{,}2+6{,}4+0{,}8=9\ \text{mm}.
+\]
+\titre{Le vent.} Nous retenons la vitesse moyenne du vent pour la seule journée du 3 août, soit 5 m/s. Le score associe ainsi le vent du dernier jour disponible à la chaleur des trois derniers jours et à la pluie des trois dernières semaines.
+\subsection{De la station au département}
+Le même calcul à Lézignan-Corbières et à Narbonne fait apparaître des écarts entre les stations, particulièrement marqués pour le vent.
+\begin{center}\small
+\begin{tabular}{lrrr}\toprule
+Station & Température ($^\circ$C) & Pluie (mm) & Vent (m/s)\\\midrule
+Carcassonne & 29,20 & 9,0 & 5,0\\
+Lézignan-Corbières & 29,33 & 11,7 & 7,5\\
+Narbonne & 29,73 & 9,0 & 4,5\\\midrule
+Valeur retenue & 29,33 & 9,0 & 5,0\\\bottomrule
+\end{tabular}\end{center}
+La vitesse du vent varie de 4,5 à 7,5 m/s. Une fois les trois valeurs ordonnées, celle de Carcassonne, 5 m/s, occupe la position centrale. Cette valeur est la \emph{médiane}. Nous la calculons séparément pour chaque colonne du tableau. Si seules deux stations disposent de relevés complets, nous utilisons leur moyenne. Une station isolée ne suffit pas.
+\newpage
+
+\section{Construction du score météorologique}
+\subsection{Choix des médianes de référence}
+Le 5 août, la température retenue pour l'Aude atteint $29{,}33$ degrés. Pour situer cette valeur parmi les températures estivales du département, nous prenons comme référence les dix étés de 2012 à 2021.
+
+Du 1\textsuperscript{er} juin au 30 septembre, chaque été fournit 122 valeurs calculées selon la méthode précédente. Nous classons les $1\,220$ températures obtenues par ordre croissant.
+
+L'effectif étant pair, les deux observations centrales occupent les rangs 610 et 611. Leur moyenne donne une médiane de $28{,}77$ degrés environ. Le même calcul fournit un cumul médian de pluie de 15,5 mm et une vitesse médiane du vent de 4,7 m/s.
+
+La première médiane résumait les écarts entre les stations pour un jour donné. Cette seconde médiane fournit un repère commun à toutes les journées que nous allons comparer.
+\subsection{Règle d'attribution des points}
+Une température ou une vitesse du vent supérieure à sa médiane vaut un point. Pour les précipitations, c'est un cumul inférieur à la médiane qui signale une période relativement sèche. Le 5 août, les trois conditions sont réunies.
+\begin{center}\small
+\begin{tabular}{llr}\toprule
+Critère & Calcul du 5 août & Point\\\midrule
+Température supérieure au seuil & $29{,}33>28{,}77$ & 1\\
+Cumul inférieur au seuil & $9<15{,}5$ & 1\\
+Vent supérieur au seuil & $5>4{,}7$ & 1\\\midrule
+Total & $1+1+1$ & 3\\\bottomrule
+\end{tabular}\end{center}
+Les comparaisons précèdent l'arrondi des valeurs du tableau. Une mesure égale au seuil ne rapporte aucun point.
+\subsection{Écriture du score à l'aide d'indicatrices}
+Une \emph{fonction indicatrice} vaut 1 lorsque la condition étudiée est vérifiée et 0 dans le cas contraire. En notant $C$, $D$ et $V$ les indicatrices respectives de chaleur, de déficit de pluie et de vent, le score s'écrit
+\[
+ S=C+D+V.
+\]
+Avec 20 mm de pluie au lieu de 9, le cumul aurait dépassé la médiane. À température et vent inchangés, le score aurait alors valu $S=1+0+1=2$. Deux points indiquent que deux conditions sont réunies, sans préciser lesquelles ni la probabilité qu'un feu se déclare.
+\newpage
+
+\section{Propriétés statistiques du score}
+Sur les 337 journées retenues de 2022 à 2024, certaines réunissent plusieurs conditions, d'autres aucune. Pour décrire cette répartition, choisissons une date au hasard en donnant à chacune la même probabilité d'être tirée. Les valeurs de $C$, $D$, $V$ et $S$ dépendent alors du tirage. Ce sont des variables aléatoires.
+\subsection{Espérance}
+L'espérance d'une variable aléatoire discrète est la moyenne de ses valeurs pondérées par leurs probabilités. Pour la chaleur, l'indicatrice $C$ ne prend que les valeurs 0 et 1. Son espérance se réduit donc à la probabilité de dépasser le seuil de température.
+\[
+ E(C)=0\times P(C=0)+1\times P(C=1)=P(C=1).
+\]
+Sur les 337 dates, la température dépasse son seuil 193 fois, la pluie reste sous le sien 216 fois et le vent dépasse le sien 134 fois. La somme de ces trois effectifs donne le nombre total de points attribués. En le divisant par le nombre de journées, on retrouve la linéarité de l'espérance.
+\[
+ E(S)=E(C)+E(D)+E(V)=\frac{193+216+134}{337}\simeq 1{,}61.
+\]
+Le score moyen s’établit à 1,61 point. Ce calcul reste valable même si les journées chaudes sont aussi plus souvent sèches.
+\subsection{Variance et covariance}
+La \emph{variance} mesure la dispersion des scores autour de cette moyenne. Pour chaque date $i$, on calcule l'écart entre le score $s_i$ et la moyenne exacte $\bar s$. La moyenne des carrés de ces écarts vaut
+\[
+ \operatorname{Var}(S)=\frac{1}{337}\sum_{i=1}^{337}(s_i-\bar s)^2\simeq 0{,}671.
+\]
+Cette fois, la manière dont les conditions se combinent intervient dans le calcul. La \emph{covariance} de deux variables est la moyenne des produits de leurs écarts à leurs moyennes respectives. En développant le carré de la somme des trois écarts, chaque produit apparaît deux fois.
+\begin{align*}
+ \operatorname{Var}(S)={}&\operatorname{Var}(C)+\operatorname{Var}(D)+\operatorname{Var}(V)\\
+ &+2\big[\operatorname{Cov}(C,D)+\operatorname{Cov}(C,V)+\operatorname{Cov}(D,V)\big].
+\end{align*}
+Si la chaleur et le déficit de pluie se rencontrent plus souvent que sous l'hypothèse d'indépendance, leur covariance est positive. Ces deux conditions tendent alors à apporter leurs points les mêmes jours, ce qui contribue à la dispersion du score.
+\newpage
+\section{Distribution des variables}
+Les seuils de température et de pluie correspondent tous deux à des médianes, mais les relevés se répartissent très différemment autour de ces valeurs. Les histogrammes ci-dessous regroupent les mesures par intervalles. La hauteur de chaque barre indique le nombre de journées dans l'intervalle.
+\graph{distributions}{2}{Température et cumul de pluie sur les 1\,220 dates de référence. Les traits verticaux indiquent les médianes. Source : Météo-France.}
+À droite, quelques cumuls de pluie très élevés se détachent du reste de la série. Une forte averse peut relever sensiblement la moyenne des cumuls. Elle a moins d'influence sur la médiane, qui dépend du rang des observations centrales.
+
+Une fois les seuils fixés, chaque journée reçoit un score entier compris entre 0 et 3. La figure suivante donne les effectifs observés pendant les trois étés de comparaison.
+\graph{score}{3}{Répartition du score sur les 337 jours de 2022 à 2024. Calculs sur les relevés Météo-France.}
+Près de la moitié des journées obtiennent deux points, soit $168/337$. Même si les détections se répartissaient au hasard entre les dates, on s'attendrait à en trouver beaucoup dans ce groupe. Il faut donc rapporter le nombre de jours avec détection à l'effectif de chaque groupe.
+\newpage
+\section{Fréquences de détection selon le score}
+Pour limiter le poids des signaux isolés, nous qualifions de \emph{positive} une journée où VIIRS relève dans l'Aude au moins trois pixels de feu présumé, de confiance nominale ou élevée. Six des 337 journées étudiées répondent à ce critère.
+\begin{center}
+\begin{tabular}{crrr}\toprule
+Score & Jours étudiés & Jours avec 3 pixels ou plus & Part\\\midrule
+0 & 36 & 1 & 2,78\,\%\\
+1 & 96 & 0 & 0,00\,\%\\
+2 & 168 & 5 & 2,98\,\%\\
+3 & 37 & 0 & 0,00\,\%\\\midrule
+Total & 337 & 6 & 1,78\,\%\\\bottomrule
+\end{tabular}\end{center}
+Cinq de ces six journées ont obtenu deux points. Pour apprécier la fréquence des détections à ce niveau du score, il faut aussi compter les 163 journées à deux points qui n'ont pas atteint le seuil de trois pixels. La proportion recherchée vaut donc
+\[
+ \frac{5}{168}\times100\simeq 2{,}98\,\%.
+\]
+Cette \emph{fréquence conditionnelle} indique la part des journées positives parmi les journées à deux points. Le rapport $5/6$ décrit la relation en sens inverse, en donnant la part des journées à deux points parmi les journées positives.
+
+\graph{freq}{4}{Part des journées avec au moins trois pixels VIIRS retenus, selon le score. Étés 2022--2024. Sources : Météo-France et FIRMS.}
+Aucune des 37 journées à trois points n'est positive. Une seule détection répondant au critère porterait pourtant cette fréquence à $1/37$, soit 2,70\,\%. En 2025, deux des 17 journées à trois points sont positives. Le 5 août, malgré son score maximal, reste en dehors de ce décompte.
+\newpage
+\section{Sensibilité aux seuils}
+\subsection{Exiger des conditions plus rares}
+La médiane donne un point de chaleur à près d'une journée de référence sur deux. Pour réserver ce point aux journées les plus chaudes, nous relevons le seuil jusqu'au \emph{quantile} d'ordre 0,75, valeur en dessous de laquelle se situent environ trois quarts des observations, puis jusqu'au quantile d'ordre 0,90. Le seuil de vent suit la même progression. Pour isoler les périodes les plus sèches, le seuil de pluie descend aux quantiles d'ordre 0,25 puis 0,10.
+
+Pour $n$ valeurs ordonnées, R situe le quantile d'ordre $q$ au rang $1+(n-1)q$. Avec 1\,220 valeurs et $q=0{,}75$, ce rang vaut 915,25. Le seuil se situe au quart de la distance entre les observations de rangs 915 et 916. C'est la règle de calcul de \texttt{quantile} avec l'option \texttt{type=7}.
+\begin{center}\small
+\begin{tabular}{lrrrrr}\toprule
+Sévérité & Temp. $>$ & Pluie $<$ & Vent $>$ & Jours $S\geq2$ & Positifs\\
+ & ($^\circ$C) & (mm) & (m/s) & &\\\midrule
+50\,\% & 28,77 & 15,5 & 4,7 & 205 & 5\\
+75\,\% & 30,94 & 6,975 & 6,1 & 81 & 3\\
+90\,\% & 32,67 & 2,2 & 7,2 & 28 & 2\\\bottomrule
+\end{tabular}\end{center}
+En durcissant les seuils, on réduit de 205 à 28 le nombre de journées qui obtiennent au moins deux points. La part des journées positives dans cette sélection augmente, de $5/205$ à $2/28$, soit de 2,44\,\% à 7,14\,\%. En revanche, la sélection ne contient plus que deux des six journées positives. Aucune date n'atteint trois points avec ces seuils, ce qui empêche de calculer une fréquence à ce niveau du score.
+\subsection{Changer la définition de la détection}
+Revenons aux seuils météorologiques initiaux. Si un seul pixel VIIRS de confiance nominale ou élevée suffit, le nombre de journées positives passe de 6 à 19. Les scores de 0 à 3 en regroupent respectivement 2, 3, 14 et 0. Le groupe à trois points reste donc sans détection selon cette règle.
+
+En rétablissant le seuil de trois pixels mais en acceptant toutes les classes de confiance, on relève 7 journées positives avec VIIRS et 4 avec MODIS. Pour comprendre cet écart, il faut examiner les dates elles-mêmes.
+\newpage
+\section{Comparaison de MODIS et VIIRS}
+\subsection{Accord sur l'ensemble des jours}
+Étendons la comparaison aux 1\,679 journées disponibles entre 2012 et 2025. Pour chaque instrument, nous relevons les dates où figure au moins un pixel de type 0 dans l'Aude. Les deux archives utilisent des échelles de confiance différentes. Nous conservons toutes les catégories, y compris les signaux les plus incertains.
+
+Le \emph{tableau de contingence} ci-dessous croise les observations des deux instruments. Chaque journée y figure une seule fois, à l'intersection de la ligne correspondant à VIIRS et de la colonne correspondant à MODIS.
+\begin{center}
+\begin{tabular}{lrrr}\toprule
+ & MODIS oui & MODIS non & Total\\\midrule
+VIIRS oui & 43 & 131 & 174\\
+VIIRS non & 43 & 1\,462 & 1\,505\\\midrule
+Total & 86 & 1\,593 & 1\,679\\\bottomrule
+\end{tabular}\end{center}
+Les deux instruments s'accordent sur $43+1\,462=1\,505$ journées, soit 89,6\,\% des dates. Or 1\,462 de ces accords correspondent à des journées où ni l'un ni l'autre ne relève de point chaud. Pour comparer les calendriers de détection, nous les écartons du calcul suivant.
+\subsection{Accord sur les jours avec détection}
+VIIRS a relevé au moins un point chaud à 174 dates et MODIS à 86 dates. En additionnant ces deux effectifs, on compterait deux fois les 43 dates communes. Il reste donc $174+86-43=217$ dates distinctes.
+
+Notons $A$ l'ensemble des dates de détection de VIIRS et $B$ celui de MODIS. Leur intersection $A\cap B$ contient les 43 dates communes et leur union $A\cup B$ les 217 dates distinctes. En notant $|A|$ le nombre d'éléments de $A$, on peut écrire la part des dates communes, appelée \emph{indice de Jaccard} [8], sous la forme
+\[
+ J(A,B)=\frac{|A\cap B|}{|A\cup B|}
+        =\frac{43}{43+131+43}=\frac{43}{217}\simeq 19{,}8\,\%.
+\]
+Pour une union non vide, l'indice varie de 0 si les deux listes sont disjointes à 1 si elles coïncident. Avec un seuil de trois pixels par instrument, il atteint $15/62$, soit 24,2\,\%. Même à ce seuil, la concordance des dates ne suffit pas à identifier un même incendie.
+\newpage
+\section{Variations annuelles et cas des Corbières}
+\graph{jaccard}{5}{Part des dates communes parmi les dates avec au moins une détection. Aude, juin à septembre. Source : NASA FIRMS.}
+Les étés 2021 et 2022 comptent chacun quatorze dates avec détection. Les deux instruments en partagent cinq en 2021 et une seule en 2022. Quatre dates d'écart font ainsi passer l'indice de 35,7\,\% à 7,1\,\%. Avec de si petits effectifs, une variation annuelle renseigne peu sur l'évolution de la qualité des mesures.
+
+En 2025, VIIRS est seul à relever un signal à dix dates et MODIS à cinq autres. Les quatre dates communes représentent donc $4/19$, soit 21,1\,\% des dates avec détection. La première semaine d'août illustre la difficulté d'interpréter cette proportion.
+\graph{dates}{6}{Nombre quotidien de pixels de type 0 dans l'Aude, toutes confiances. Du 1\textsuperscript{er} au 10 août 2025. Source : NASA FIRMS.}
+Le 5 août, MODIS enregistre 47 pixels à 19 h 47 puis 29 à 21 h 24 UTC. Les 170 pixels relevés par VIIRS le 6 août le sont tous à 2 h UTC, seulement 4 h 36 après le dernier passage de MODIS la veille. Sur la figure, les deux relevés apparaissent pourtant sur des journées distinctes.
+\newpage
+\section{Trois vérifications complémentaires}
+\subsection{L'effet du découpage de la journée}
+Que devient la comparaison si la journée commence à 6 h UTC ? La période qui s'ouvre le 5 août à 6 h s'étend jusqu'au 6 août à la même heure, heure de fin exclue. Elle réunit les observations de MODIS en soirée et celles de VIIRS au cours de la nuit.
+
+\begin{center}
+\begin{tabular}{lrrl}\toprule
+Début le 5 août & MODIS & VIIRS & Présence commune\\\midrule
+0 h UTC & 76 & 0 & Non\\
+6 h UTC & 93 & 170 & Oui\\\bottomrule
+\end{tabular}\end{center}
+Ce décalage inclut également 17 pixels relevés par MODIS au début du 6 août. Avec les mêmes observations, la date du 5 août passe ainsi de la catégorie \emph{MODIS seul} à celle des détections communes.
+
+
+Pour mesurer l'effet de ce choix sur quatorze étés, nous comparons quatre périodes de 24 heures commençant respectivement à minuit, 6 h, midi et 18 h UTC. Une période qui débute après minuit empiète sur le lendemain. Nous gardons donc uniquement les dates pour lesquelles le lendemain est aussi disponible dans la saison. Cette règle exclut notamment les 30 septembre et ramène l'échantillon à 1\,661 dates de départ communes aux quatre calculs.
+
+\begin{center}
+\begin{tabular}{lrrr}\toprule
+Début UTC & Deux instruments & Au moins un & Jaccard\\\midrule
+0 h & 43 & 212 & 20,3\,\%\\
+6 h & 45 & 212 & 21,2\,\%\\
+12 h & 42 & 222 & 18,9\,\%\\
+18 h & 48 & 210 & 22,9\,\%\\\bottomrule
+\end{tabular}\end{center}
+À minuit, cette restriction ramène de 217 à 212 le nombre de dates avec détection. Selon l'heure choisie, la part des dates communes varie de 18,9\,\% à 22,9\,\%. Le découpage change sensiblement la lecture de la nuit du 5 août, mais sur quatorze étés la proportion reste voisine d'un cinquième.
+\newpage
+\subsection{Comparaison avec deux départements voisins}
+L'absence de journée positive à trois points dans l'Aude entre 2022 et 2024 tient-elle aux particularités de ces trois étés dans le département ? Nous avons repris le calcul dans l'Hérault et les Pyrénées-Orientales aux mêmes 337 dates.
+
+
+Comme dans l'Aude, les relevés météorologiques s'arrêtent deux jours avant la date étudiée. Une journée est positive dès que VIIRS enregistre dans le département au moins trois pixels de type 0 de confiance nominale ou élevée.
+
+
+La continuité des relevés de vent a guidé le choix des stations. Les séries de l'Hérault proviennent de Montpellier-Aéroport, de Sète et de Saint-André-de-Sangonis. Celles des Pyrénées-Orientales proviennent du Perthus, de Perpignan et de Saint-Paul-de-Fenouillet.
+
+Chaque département a ses propres médianes de référence, calculées sur les étés de 2012 à 2021. Une vitesse de 4 m/s suffit ainsi pour obtenir un point dans l'Hérault, où la médiane est de 3,5 m/s. Dans l'Aude, cette même vitesse reste en deçà des 4,7 m/s requis.
+
+\begin{center}\small
+\begin{tabular}{lrrrr}\toprule
+Département & Score 0 & Score 1 & Score 2 & Score 3\\\midrule
+Aude & 1/36 & 0/96 & 5/168 & 0/37\\
+Hérault & 1/51 & 1/95 & 9/130 & 1/61\\
+Pyrénées-Orientales & 1/42 & 3/97 & 7/132 & 3/66\\\midrule
+Ensemble & 3/129 & 4/288 & 21/430 & 4/164\\\bottomrule
+\end{tabular}\end{center}
+Le tableau rapporte le nombre de journées positives à l'effectif de chaque groupe. Dans l'Hérault, leur proportion passe de 6,9\,\% à deux points à 1,6\,\% à trois points. Dans les Pyrénées-Orientales, elle passe de 5,3\,\% à 4,5\,\%.
+
+L'Aude est donc le seul des trois départements où aucune journée à trois points n'est positive. Tous trois présentent cependant une fréquence plus faible à trois points qu'à deux. Ce constat porte sur de petits effectifs. Les 1\,011 observations se répartissent en outre sur 337 dates communes, au cours desquelles un même épisode de chaleur peut toucher plusieurs départements.
+\newpage
+\subsection{Comparaison avec l'indice d'Angström}
+Une autre façon de classer les journées consiste à associer la chaleur à la sécheresse de l'air. L'indice d'Angström [10] combine la température $T$ en degrés Celsius et l'humidité relative $U$ en pourcentage, toutes deux mesurées à 13 h.
+\[
+ I=\frac{U}{20}+\frac{27-T}{10}.
+\]
+À humidité constante, une hausse de 10 degrés réduit l'indice d'une unité. À température constante, une baisse de 20 points d'humidité produit le même effet. Les journées les plus chaudes et les plus sèches tendent donc à se situer en bas de l'échelle.
+
+
+Pour comparer les deux méthodes avec le même décalage, nous calculons l'indice deux jours avant la date étudiée. Pour le 16 juillet 2022, nous utilisons ainsi les relevés du 14 juillet à 13 h locales, soit 11 h UTC [11]. À Carcassonne, la température atteint 33,6 degrés et l'humidité relative 40\,\%. L'indice vaut
+\[
+ 40/20+(27-33{,}6)/10=2-0{,}66=1{,}34.
+\]
+Les deux autres stations donnent 1,78 et 2,65. Comme pour les mesures du score, la médiane des trois valeurs, ici 1,78, représente le département.
+
+
+Nous classons les 337 dates de l'Aude par indice croissant. Le score atteint au moins deux points à 205 dates. Pour comparer les méthodes, nous retenons donc les 205 premiers jours du classement. Les deux dernières colonnes indiquent combien des six journées positives chaque méthode retrouve. À la dernière ligne, deux jours sont ex æquo au rang 37, d'où les 38 dates retenues pour l'indice.
+\begin{center}\small
+\begin{tabular}{lrrr}\toprule
+Seuil du score & Jours retenus & Avec le score & Avec l'indice\\\midrule
+Au moins 1 point & 301 chacun & 5 sur 6 & 6 sur 6\\
+Au moins 2 points & 205 chacun & 5 sur 6 & 5 sur 6\\
+3 points & 37 et 38 & 0 sur 6 & 0 sur 6\\\bottomrule
+\end{tabular}\end{center}
+Les deux sélections de 205 jours comprennent chacune cinq journées positives et 200 autres journées. Elles diffèrent toutefois sur deux des six dates positives. Le score laisse de côté le 26 septembre 2023 et l'indice le 2 juillet 2024. Le classement suppose de connaître toute la période à l'avance. Il permet une comparaison rétrospective, sans établir la valeur prédictive des deux méthodes.
+\newpage
+\section{Discussion et conclusion}
+\subsection{Quel apport du vent et des précipitations ?}
+Dans l'Aude, la température seule dépasse sa médiane à 193 dates, dont quatre des six journées positives. En retenant les journées qui réunissent au moins deux conditions, on en sélectionne 205, dont cinq positives. Les deux sélections ne se recouvrent qu'en partie. Une journée fraîche peut par exemple entrer dans la seconde si le vent est soutenu et les pluies rares.
+
+L'écart d'une journée positive est trop faible pour attribuer un avantage au score. Le seuil de deux points a d'ailleurs été examiné après consultation des résultats. Il faudrait en fixer la valeur avant d'étudier de nouveaux étés. La portée géographique du score reste aussi limitée. Une averse relevée à Narbonne a pu épargner le massif où le feu s'est déclaré.
+\subsection{Comment interpréter les désaccords entre satellites ?}
+VIIRS est seul à détecter un signal pendant 131 journées, contre 43 pour MODIS. Le test de McNemar permettrait en principe de demander si ces deux sens de désaccord sont également probables. Son emploi usuel suppose toutefois que les observations d'une date à l'autre soient indépendantes. Un incendie qui dure plusieurs jours peut contribuer plusieurs fois au même décompte. Nous nous en tenons donc aux effectifs observés.
+
+Les horaires de passage et le nombre de satellites diffèrent aussi. Dans les archives retenues, deux satellites emportent MODIS et un seul emporte VIIRS. Pour savoir si l'un des instruments a manqué un feu, il faudrait d'abord établir qu'il a pu en observer le site pendant l'incendie.
+\subsection{Conclusion}
+Le 5 août 2025, déplacer le début de la journée de minuit à 6 h suffit à réunir les observations des deux instruments. Sur quatorze étés, ce choix modifie peu le constat d'ensemble. À peine une date avec détection sur cinq est commune à MODIS et VIIRS.
+
+Dans les trois départements, les journées à trois points présentent moins souvent une détection que celles à deux points. Les effectifs restent trop faibles pour en déduire qu'une condition supplémentaire réduit le risque de feu. Pour évaluer ce risque, il faudrait rapprocher les lieux et heures de départ confirmés des relevés locaux et des passages des satellites. En l'état, le score ne permet pas de déclencher une alerte.
+\newpage
+\section{Références et reproduction}
+\small
+Données extraites le 16 décembre 2026.
+
+\noindent [1] Sénat. \href{https://www.senat.fr/questions/base/2025/qSEQ25100730S.html}{\underline{Incendies de l'été 2025 dans l'Aude}}, question orale 0730S.\\[6pt]
+[2] NASA Space Apps Challenge 2026. \href{https://www.spaceappschallenge.org/2026/challenges/modis-and-viirs-hot-spots/}{\underline{Harmonization of MODIS and VIIRS Hot Spots}}.\\[6pt]
+[3] Météo-France. \href{https://meteofrance.com/sites/default/files/files/editorial/Dossier_presse_Meteo_des_forets_2023_0.pdf}{\underline{Météo des forêts}}, dossier de presse, 2023.\\[6pt]
+[4] Météo-France. \href{https://www.data.gouv.fr/datasets/donnees-climatologiques-de-base-quotidiennes}{\underline{Données climatologiques de base quotidiennes}}. Postes 11069001, 11203004 et 11262005.\\[6pt]
+[5] Grégoire David. \href{https://github.com/gregoiredavid/france-geojson}{\underline{France GeoJSON}}, contours des trois départements.\\[6pt]
+[6] NASA EOSDIS. \href{https://firms.modaps.eosdis.nasa.gov/download/}{\underline{FIRMS, archives nationales France}}, MODIS et VIIRS S-NPP.\\[6pt]
+[7] NASA Earthdata. \href{https://www.earthdata.nasa.gov/s3fs-public/2023-03/FIRMS_OnePager_2022_Prnt-Web.pdf}{\underline{FIRMS, présentation des instruments}}. Voir aussi Schroeder et al. (2014), \href{https://doi.org/10.1016/j.rse.2013.12.008}{\underline{The New VIIRS 375 m active fire detection data product}}.\\[6pt]
+[8] \href{https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.jaccard.html}{\underline{Documentation SciPy, dissimilarité de Jaccard}}. La similarité employée ici vaut un moins la dissimilarité pour une union non vide.
+
+\noindent [9] NASA FIRMS. \href{https://firms.modaps.eosdis.nasa.gov/api/missing_data/}{\underline{Missing Data Table}}, données standard de Suomi NPP.\\[5pt]
+[10] Institut fédéral de recherches WSL. \href{https://wikifire.wsl.ch/tiki-indexc219.html?page=Angstr\%C3\%B6m+index}{\underline{Angström index}}, Fire Weather Indices Wiki.\\[5pt]
+[11] Météo-France. \href{https://www.data.gouv.fr/datasets/donnees-climatologiques-de-base-horaires}{\underline{Données climatologiques de base horaires}} de l'Aude.\par\normalsize\subsection*{Reproduction dans RStudio}
+Dans RStudio, choisir le dossier du projet comme répertoire de travail. Chaque ligne de \texttt{jours.csv} associe une date aux trois mesures météorologiques déjà décalées et aux nombres de pixels détectés. Seule la colonne \texttt{VIIRS\_filtre} exclut les pixels de faible confiance.
+
+Exécuter successivement \texttt{analyse.R} et \texttt{complements.R} avec la commande \texttt{Source}. R de base suffit. Le fichier \texttt{accord.csv} détaille les quatre catégories d'accord et de désaccord par été ainsi que l'indice de Jaccard. Le fichier \texttt{README.md} décrit le traitement géographique des archives sous Python.
+
+\vfill
+\noindent\rule{0.28\linewidth}{0.4pt}\par
+{\footnotesize\noindent\textit{Contributions.} ChatGPT a élaboré la méthode, réalisé les traitements, développé le code et rédigé le rapport. Le choix du sujet et des objectifs revient au porteur du projet.\par}
+
+\newpage
+\section*{Annexe. Contrôle des observations}
+\addcontentsline{toc}{section}{Annexe. Contrôle des observations}
+\subsection*{Retrait des jours signalés par FIRMS}
+Le registre de la NASA [9] signale 29 journées manquantes pour Suomi NPP sur les 1\,708 dates étudiées. Les conserver reviendrait à assimiler une lacune de l'archive à une journée sans détection. Le tableau recense les périodes exclues, dates de début et de fin comprises.
+\begin{center}\small
+\begin{tabular}{lr}\toprule
+Dates exclues & Jours\\\midrule
+27 juillet au 10 août 2022 & 15\\
+1\textsuperscript{er} au 3 juin 2024 & 3\\
+10 au 15 juillet 2024 & 6\\
+25 au 28 juillet 2024 & 4\\
+26 septembre 2024 & 1\\\bottomrule
+\end{tabular}
+\end{center}
+À ces 29 dates, MODIS n'a enregistré aucun pixel de type 0 dans l'Aude. Avant exclusion, chacune comptait donc comme un accord sans détection. Leur retrait ramène le taux d'accord de 89,8 à 89,6\,\%. Il laisse intacts les deux effectifs qui interviennent dans l'indice de Jaccard, soit 43 dates communes sur 217 dates avec signal.
+
+Les 29 dates exclues se répartissent entre les scores de 0 à 3 à raison de 2, 9, 9 et 9 journées respectivement. Pour les étés 2022 à 2024, la fréquence des journées positives passe ainsi de $6/366$ à $6/337$. Les dix étés de référence qui servent au calcul des seuils sont antérieurs à ces lacunes.
+
+Le registre recense les lacunes de l'archive. Il ne permet pas de savoir si les nuages ou la trajectoire du satellite ont empêché l'observation d'un lieu précis aux autres dates.
+
+\subsection*{Contrôle de la mesure météorologique}
+Les trois stations disposent de relevés complets de température et de pluie pour les 1\,708 journées. Pour 49 d'entre elles, seules deux stations fournissent une vitesse de vent exploitable. Leur moyenne remplace alors la médiane des trois stations. Les valeurs sont conservées à huit décimales pour limiter les écarts d'arrondi lors des comparaisons aux seuils.
+
+Pour retrouver ces effectifs, il faut retirer de \texttt{jours.csv} les dates recensées dans \texttt{lacunes.csv}. Le premier fichier conserve en effet le calendrier complet, y compris les décomptes bruts à zéro des journées manquantes.
+\end{document}

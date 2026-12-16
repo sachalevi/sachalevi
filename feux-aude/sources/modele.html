@@ -1,0 +1,101 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Feux de végétation · Aude</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#163635;background:#f4f4ee;font:15px/1.5 Arial,"DejaVu Sans",sans-serif}main{max-width:1130px;margin:auto;padding:28px 4%}header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+small,label{font-size:13px}h1,h2,b{font-family:Georgia,serif;font-weight:400;margin:0}h1{font-size:clamp(32px,5vw,53px);letter-spacing:-1.6px}h2{font-size:24px}b{font-size:32px}em{font-style:normal;text-transform:uppercase;letter-spacing:2px;color:#08695f;font-size:11px;font-weight:bold}
+button,select,a{font:inherit;color:inherit;cursor:pointer;background:white;border:1px solid #c8d7ce;padding:7px 12px;border-radius:6px;text-decoration:none}button:hover,a:hover{background:#e2eee8}button:disabled{opacity:.45}nav{justify-content:start;border-bottom:1px solid #bdcbc3;margin:20px 0;gap:0}nav button{background:none;border:none;border-radius:0;border-bottom:3px solid transparent}nav .on{border-color:#00655d;font-weight:650}section{display:none}section.on{display:block}.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;margin:15px 0}article{background:white;border:1px solid #dfe3dd;padding:20px;border-radius:12px;min-width:0}#map{background:#e2eeed;border-radius:7px;margin:13px 0;width:100%;display:block}input{accent-color:#08695f}#slider{width:100%}#map text{font:14px system-ui;paint-order:stroke;stroke:#f9f9f3;stroke-width:4px;stroke-linejoin:round}#sc{background:#123d3a;color:white;padding:13px;border-radius:8px;margin:15px 0}table{width:100%;text-align:right;border-collapse:collapse;font-size:14px}th,td{padding:9px 3px;border-bottom:1px solid #e3e7e2}th:first-child,td:first-child{text-align:left}.muted,footer{font-size:13px;color:#526769}footer{margin-top:22px;border-top:1px solid #c8d7ce;padding-top:12px}.bar{flex:1;background:#edf0ec;height:12px}.bar div{background:#09776c;height:100%}.yr{border:none;display:flex;align-items:center;gap:9px;width:100%;padding:4px;font-size:13px}.yr.active{background:#e9f4f1}p{max-width:740px} @media(max-width:780px){.grid{grid-template-columns:1fr}article{padding:13px}nav button{font-size:13px;padding:8px}main{padding:20px 3%}}
+#year{width:93px}#day{width:159px}#q,#minpix{min-width:118px}@media(max-width:480px){#day{width:135px}#year{width:80px}#prev,#next{padding:7px}} #deps td:first-child{overflow-wrap:anywhere} @media(max-width:480px){#deps td,#deps th{font-size:12px;padding:5px}} </style>
+<main><header><div><em>Aude &nbsp; / &nbsp; Étés 2012 – 2025</em><h1>Feux de végétation</h1></div><div class="line"><a download="Aude.pdf" href="data:application/pdf;base64,PDFHERE">Article PDF ↓</a><a id="csv" download="jours.csv">Données ↓</a></div></header>
+<nav><button class="on">Carte des détections</button><button>Score météo</button><button>Accord des capteurs</button><button>Méthode</button><button>Trois vérifications</button></nav>
+<section class="on">
+<div class="line"><div class="line"><button id="prev" aria-label="Jour précédent">←</button><select id="year" aria-label="Année"></select><select id="day" aria-label="Jour et mois"></select><button id="next" aria-label="Jour suivant">→</button></div><button id="fire">Corbières · 5 août 2025</button></div>
+<div class="grid"><article><div class="line"><h2 id="dateText"></h2><small>Jour UTC</small></div>
+<svg viewBox="0 0 640 405" id="map" role="img" aria-label="Carte de l’Aude et centres de pixels détectés"></svg>
+<div class="line"><label><input id="vi" type="checkbox" checked><strong style="color:#00609b"> ● VIIRS</strong> <span id="vc"></span></label><label><input id="mo" type="checkbox" checked><strong style="color:#b6481a"> ■ MODIS</strong> <span id="mc"></span></label><label><input id="st" type="checkbox" checked> ◆ Stations</label></div>
+<input id="slider" type="range" min="0" max="121" aria-label="Jour de la saison"><div class="line muted"><span>1 juin</span><span>1 juillet</span><span>1 août</span><span>30 sept.</span></div>
+</article><article><em>Conditions antérieures</em><div id="sc" class="line"></div><div id="details"></div><p id="obs"></p><p class="muted">Les symboles indiquent les centres des pixels et peuvent se superposer. Leur taille ne représente pas une surface brûlée.</p><button id="tune">Modifier les seuils →</button></article></div></section>
+<section><article><div class="line"><h2>Combien de jours retient-on ?</h2><label>Sévérité <select id="q"><option value=".5">Médiane</option><option value=".75">75 %</option><option value=".9">90 %</option></select></label></div>
+<p>Plus les conditions exigées sont rares, plus le score est difficile à atteindre. Les seuils sont calculés sur les étés 2012 à 2021 et s’appliquent aussi à la carte.</p><p id="limits"></p><div id="freq"></div><p id="trade"></p><small>2022–2024 · 29 dates exclues. Un jour positif compte au moins trois pixels VIIRS de confiance nominale ou élevée. Un tiret indique un groupe vide.</small></article></section>
+<section><div class="grid"><article><h2>Part des dates communes</h2><p class="muted">Sélectionner un été pour en voir le détail.</p><div id="bars"></div></article><article><label>Minimum par instrument <select id="minpix"><option value="1">1 pixel</option><option value="3">3 pixels</option></select></label><div id="cross"></div><p>Parmi les jours où au moins un instrument atteint le seuil, quelle part est commune aux deux ? C’est l’indice de Jaccard.</p><small>29 dates manquantes exclues. Toutes classes de confiance. Deux signaux le même jour peuvent provenir de lieux différents.</small></article></div></section>
+<section><article><h2>Lire les mesures</h2><p>La carte associe les archives françaises NASA FIRMS à la limite départementale de France GeoJSON. VIIRS est embarqué sur Suomi NPP, MODIS sur Terra et Aqua. Un point chaud de type 0 peut aussi être lié à une activité agricole. Un jour sans point peut correspondre à un passage inexploitable.</p>
+<p>À chaque station, on calcule la moyenne des maxima sur trois jours, le cumul de pluie sur 21 jours et le vent moyen du dernier jour disponible. Chaque fenêtre se termine deux jours avant la date étudiée. Pour chaque variable on retient la médiane des stations complètes, avec deux stations au minimum.</p>
+<p>Un point pour une température au-dessus du seuil, un pour un cumul de pluie inférieur au seuil et un pour un vent supérieur au seuil. Les égalités valent zéro. Un score de trois ne correspond pas à une probabilité. Les données proviennent de Météo-France.</p>
+<p>Étude indépendante inspirée du défi MODIS et VIIRS de NASA Space Apps 2026. ChatGPT a contribué à la méthode et réalisé les traitements, le code et la rédaction. Sources détaillées dans l’article.</p></article></section>
+<section>
+<article><div class="line"><h2>Une même nuit, deux calendriers</h2><label>Début UTC <select id="startH"><option>0</option><option selected>6</option><option>12</option><option>18</option></select> h</label></div>
+<p id="nuit"></p><small>Étés 2012–2025 dans l’Aude. Pour comparer les quatre découpages, on garde les 1 661 dates dont le lendemain est aussi disponible dans la saison. Tous les pixels de type 0 sont comptés.</small></article>
+<div class="grid">
+<article><h2>Le score dans trois départements</h2><p>Une journée positive compte au moins trois pixels VIIRS de confiance nominale ou élevée. Chaque ligne indique le nombre de jours positifs parmi les jours du score exact choisi.</p>
+<label>Score exact <select id="exact"><option>0</option><option>1</option><option selected>2</option><option>3</option></select></label><div id="deps"></div><p class="muted">Comparez 2 et 3 points. Les trois départements partagent les mêmes 337 dates de 2022 à 2024. Les médianes de référence sont locales.</p></article>
+<article><h2>Deux classements dans l’Aude</h2><p>L’indice d’Angström combine humidité et température à 13 h deux jours avant la date étudiée. On retient les valeurs les plus faibles en gardant les ex æquo.</p>
+<label>Score minimal <select id="cut"><option>1</option><option selected>2</option><option>3</option></select></label><div id="bench"></div><small>Comparaison rétrospective sur six journées positives. Détails page 15 du rapport.</small></article>
+</div></section>
+<footer>Étude rétrospective · 1 708 dates · 1 679 comparées · Météo-France / NASA FIRMS / France GeoJSON · Aucune fonction d’alerte</footer></main>
+<script>
+const absent=new Set(["2024-09-26", "2024-07-28", "2024-07-27", "2024-07-26", "2024-07-25", "2024-07-15", "2024-07-14", "2024-07-13", "2024-07-12", "2024-07-11", "2024-07-10", "2024-06-03", "2024-06-02", "2024-06-01", "2022-08-10", "2022-08-09", "2022-08-08", "2022-08-07", "2022-08-06", "2022-08-05", "2022-08-04", "2022-08-03", "2022-08-02", "2022-08-01", "2022-07-31", "2022-07-30", "2022-07-29", "2022-07-28", "2022-07-27"]);const data=DATAHERE, points=POINTSHERE, shape=MAPHERE, $=id=>document.getElementById(id),num=(x,n=2)=>x.toLocaleString('fr-FR',{maximumFractionDigits:n}),years=Array.from({length:14},(_,i)=>2012+i);
+$('csv').href=URL.createObjectURL(new Blob([CSVHERE],{type:'text/csv'}))
+function pane(i){document.querySelectorAll('nav button').forEach((b,j)=>{b.classList.toggle('on',i===j);document.querySelectorAll('section')[j].classList.toggle('on',i===j)})}
+document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>pane(i));$('tune').onclick=()=>pane(1)
+const date=s=>new Date(s+'T12:00Z').toLocaleDateString('fr-FR',{timeZone:'UTC',day:'numeric',month:'long'})
+$('year').innerHTML=years.map(v=>'<option>'+v+'</option>').join('')
+$('day').innerHTML=data.slice(0,122).map((r,i)=>'<option value="'+i+'">'+date(r[0])+'</option>').join('')
+let idx=data.findIndex(r=>r[0]==='2025-08-05'),selected=0
+const home=idx
+let xy=([x,y])=>[30+(x-1.68)*319,24+(43.46-y)*437]
+let outline=shape.map(a=>xy(a).join(',')).join(' ')
+function quant(i,q){let a=data.slice(0,1220).map(r=>r[i]).sort((a,b)=>a-b),k=1219*q,n=Math.floor(k);return a[n]+(a[n+1]-a[n])*(k-n)}
+let lim
+function score(r){return [r[1]>lim[0],r[2]<lim[1],r[3]>lim[2]].map(Number)}
+function table(rows){return '<table>'+rows.map((r,i)=>'<tr>'+r.map(s=>i?'<td>'+s+'</td>':'<th>'+s+'</th>').join('')+'</tr>').join('')+'</table>'}
+function render(){
+let r=data[idx],s=score(r);$('prev').disabled=!idx;$('next').disabled=idx===1707;$('year').value=r[0].slice(0,4);$('day').value=$('slider').value=idx%122
+$('dateText').textContent=date(r[0])+' '+$('year').value
+let g='<polygon points="'+outline+'" fill="#fffdf3" stroke="#759995"/><text x="600" y="38">↑ N</text>'
+if($('st').checked)for(let [x,y,n,dx,dy] of [[2.2955,43.21533,'Carcassonne',-91,-12],[2.72883,43.173,'Lézignan-Corbières',-127,23],[2.95583,43.15033,'Narbonne',-23,-14]]){
+let [a,b]=xy([x,y]);g+='<path d="M'+a+' '+b+'l6 6 -6 6 -6 -6Z" transform="translate(0 -6)" fill="#204340"/><text x="'+(a+dx)+'" y="'+(b+dy)+'">'+n+'</text>'}
+for(let [k,x,y] of points[r[0]]||[]){let [a,b]=xy([x,y]);if(k==='MODIS'&&$('mo').checked)g+='<rect x="'+(a-4)+'" y="'+(b-4)+'" width="8" height="8" fill="#db5922" opacity=".7"/>';if(k==='VIIRS'&&$('vi').checked)g+='<circle cx="'+a+'" cy="'+b+'" r="3" fill="#00609b" opacity=".8"/>'}
+$('map').innerHTML=g;$('vc').textContent=absent.has(r[0])?'indisponible':r[4];$('mc').textContent=r[5]
+$('sc').innerHTML='Score du jour <b>'+s.reduce((a,b)=>a+b)+' / 3</b>'
+$('details').innerHTML=table([['Mesure','Valeur','Point'],...['Chaleur','Pluie','Vent'].map((n,i)=>[n,num(r[i+1])+[' °C',' mm',' m/s'][i],s[i]])])+'<p class="muted">'+$('limits').textContent+'<br>Relevés arrêtés au '+date(new Date(Date.parse(r[0])-172800000).toISOString().slice(0,10))+'.</p>'
+$('obs').textContent=absent.has(r[0])?'Données Suomi NPP manquantes selon FIRMS. Jour exclu des comparaisons.':r[4]+r[5]?'Pixels de feu présumé dans l’Aude, toutes confiances. Plusieurs pixels peuvent provenir du même feu.':'Aucun point retenu ce jour. Un feu peut avoir échappé aux deux instruments.'
+}
+function calc(){let q=+$('q').value;lim=[quant(1,q),quant(2,1-q),quant(3,q)]
+$('limits').textContent='Seuils arrondis · T > '+num(lim[0])+' °C · pluie < '+num(lim[1],3)+' mm · vent > '+num(lim[2])+' m/s'
+let rows=[['Score','Jours','Positifs','Part']],n=0,p=0
+for(let i=0;i<4;i++){let a=data.slice(1220,1586).filter(r=>!absent.has(r[0])&&score(r).reduce((a,b)=>a+b)===i),k=a.filter(r=>r[6]>=3).length;rows.push([i,a.length,k,a.length?num(100*k/a.length)+' %':'—']);if(i>=2){n+=a.length;p+=k}}
+$('freq').innerHTML=table(rows);$('trade').innerHTML='Avec au moins deux points, on retient <strong>'+n+' jours sur 337</strong>. On retrouve '+p+' des 6 journées positives.';render()}
+function agreement(){let k=+$('minpix').value;$('bars').innerHTML=''
+for(let y of [0,...years]){let a=0,b=0,c=0,d=0
+for(let r of data){if(absent.has(r[0]))continue;if(y&&!r[0].startsWith(y))continue;r[4]>=k?r[5]>=k?a++:b++:r[5]>=k?c++:d++}
+let u=a+b+c,v=u?100*a/u:0,n=y||'Total',pct=u?num(v,1)+' %':'—'
+let btn=document.createElement('button');btn.className='yr'+(selected===y?' active':'');btn.innerHTML=n+'<div class="bar"><div style="width:'+v+'%"></div></div>'+pct;btn.onclick=()=>{selected=y;agreement()};$('bars').append(btn)
+if(y===selected)$('cross').innerHTML='<p>'+n+' · '+a+' / '+u+' jours</p><b>'+pct+'</b>'+table([['','MODIS +','MODIS −'],['VIIRS +',a,b],['VIIRS −',c,d]])}}
+$('year').onchange=$('day').onchange=()=>{idx=(+$('year').value-2012)*122+(+$('day').value);render()}
+$('slider').oninput=()=>{idx=idx-idx%122+(+$('slider').value);render()}
+$('prev').onclick=()=>{idx--;render()};$('next').onclick=()=>{idx++;render()};$('fire').onclick=()=>{idx=home;render()}
+for(let id of ['vi','mo','st'])$(id).onchange=render
+$('q').onchange=calc;$('minpix').onchange=agreement;calc();agreement()
+const windowsData=WINDOWSHERE,localScores=SCORESHERE,comparison=COMPHERE
+function pct(x){return (100*x).toFixed(1).replace('.',',')+' %'}
+function refreshChecks(){
+ const hours=+$('startH').value, w=windowsData.filter(r=>r.heure===hours)
+ const night=w.find(r=>r.date==='2025-08-05')
+ const both=w.filter(r=>r.MODIS&&r.VIIRS).length, either=w.filter(r=>r.MODIS||r.VIIRS).length
+ $('nuit').innerHTML='Sur les 24 heures à partir du 5 août 2025 à '+hours+' h UTC, MODIS enregistre <strong>'+night.MODIS+' pixels</strong> et VIIRS <strong>'+night.VIIRS+'</strong>. Sur toute la période, les deux instruments détectent ensemble un signal dans '+both+' des '+either+' fenêtres avec détection, soit <strong>'+pct(both/either)+'</strong>.'
+ const rows=[['Département','Jours','Part']]
+ for(const [code,name] of [[11,'Aude'],[34,'Hérault'],[66,'Pyrénées-Orientales']]){
+  const list=localScores.filter(r=>r.dep===code&&r.score===+$('exact').value), positives=list.filter(r=>r.pixels>=3).length
+  rows.push([name,positives+'/'+list.length,pct(positives/list.length)])
+ }
+ $('deps').innerHTML=table(rows)
+ const group=comparison.filter(r=>r.score>=+$('cut').value)
+ const limit=comparison.map(r=>r.indice).sort((a,b)=>a-b)[group.length-1]
+ const other=comparison.filter(r=>r.indice<=limit)
+ function describe(name,g){
+  const misses=comparison.filter(r=>r.pixels>=3&&!g.includes(r)).map(r=>r.date.split('-').reverse().join('/'))
+  return '<p><strong>'+name+'</strong> · '+g.length+' jours retenus, dont '+(6-misses.length)+' positifs sur 6.<br>'+(misses.length?'Dates positives écartées : '+misses.join(', '):'Toutes les dates positives sont retenues.')+'</p>'
+ }
+ $('bench').innerHTML=describe('Score',group)+describe('Angström ≤ '+String(limit).replace('.',','),other)
+}
+for(const id of ['cut','exact','startH']) $(id).onchange=refreshChecks
+refreshChecks()
+</script></html>
